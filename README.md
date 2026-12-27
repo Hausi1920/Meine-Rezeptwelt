@@ -15,7 +15,17 @@ Eine selbst gehostete, mobilfreundliche Rezeptverwaltung. Speichere deine Rezept
 
 ## Vorschau
 
-Screenshots der Anwendung werden hier ergänzt.
+### Rezeptübersicht
+
+![MeineRezeptwelt – Rezeptübersicht](startseite.webp)
+
+### Rezeptdetails
+
+![MeineRezeptwelt – Rezeptdetail mit Zutaten und Portionsverwaltung](rezept-detail.webp)
+
+### Einkaufsliste
+
+![MeineRezeptwelt – Einkaufsliste](einkaufsliste.webp)
 
 ## Technologie
 
