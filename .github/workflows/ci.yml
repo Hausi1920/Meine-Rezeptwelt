@@ -1,0 +1,40 @@
+name: Qualitätsprüfung
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  backend-build:
+    name: Backend-Docker-Image bauen
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Quellcode auschecken
+        uses: actions/checkout@v4
+
+      - name: Docker-Image bauen
+        run: docker build -t meine-rezeptwelt-backend:ci ./backend
+
+  compose-check:
+    name: Docker-Compose-Konfiguration prüfen
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Quellcode auschecken
+        uses: actions/checkout@v4
+
+      - name: Beispiel-Konfigurationen vorbereiten
+        run: |
+          cp .env.example .env
+          cp backend/.env.example backend/.env
+
+      - name: Compose-Konfiguration validieren
+        run: docker compose config -q
