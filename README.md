@@ -1,57 +1,105 @@
 # MeineRezeptwelt 🍽️
 
-MeineRezeptwelt ist eine selbst gehostete Rezeptverwaltung mit moderner,
-mobilfreundlicher Oberfläche.
+Eine selbst gehostete, mobilfreundliche Rezeptverwaltung. Speichere deine Rezepte zentral auf deinem eigenen Server und greife im Browser darauf zu.
 
 ## Funktionen
 
-- Eigene Rezepte verwalten
-- Rezeptbilder aufnehmen und hochladen
-- Zutaten und Zubereitung speichern
-- Kategorien und Favoriten
-- Portionsverwaltung
-- Einkaufsliste
+- Eigene Rezepte anlegen, bearbeiten und löschen
+- Rezeptbilder aufnehmen oder hochladen
+- Zutaten und Zubereitung verwalten
+- Rezepte kategorisieren und Favoriten markieren
+- Portionsgrößen anpassen
+- Zutaten zur Einkaufsliste hinzufügen
 - Rezepte teilen und drucken
-- Heller und dunkler Darstellungsmodus
+- Helles und dunkles Design
+
+## Vorschau
+
+Screenshots der Anwendung werden hier ergänzt.
 
 ## Technologie
 
-- Python
-- FastAPI
-- PostgreSQL
-- SQLAlchemy
-- HTML, CSS und JavaScript
-- Docker und Docker Compose
-- Nginx
+| Bereich | Technologie |
+| --- | --- |
+| Backend | Python, FastAPI |
+| Datenbank | PostgreSQL 17 |
+| ORM | SQLAlchemy |
+| Frontend | HTML, CSS, JavaScript |
+| Webserver | Nginx |
+| Bereitstellung | Docker Compose |
+
+## Voraussetzungen
+
+- Ein Linux-Server, NAS oder anderer Docker-fähiger Rechner
+- Docker Engine
+- Docker Compose Plugin
+- Für den Zugriff von anderen Geräten: Netzwerkverbindung zum Server
 
 ## Installation
 
-Voraussetzungen: Docker und Docker Compose.
+### 1. Repository herunterladen
 
-1. Repository herunterladen.
-2. Konfigurationsdateien erstellen:
+```bash
+git clone https://github.com/Hausi1920/Meine-Rezeptwelt.git
+cd Meine-Rezeptwelt
+```
 
-   cp .env.example .env
-   cp backend/.env.example backend/.env
+### 2. Umgebungsdateien anlegen
 
-3. In beiden Dateien eigene Zugangsdaten eintragen.
-   Das Datenbankpasswort muss übereinstimmen.
+```bash
+cp .env.example .env
+cp backend/.env.example backend/.env
+```
 
-4. Anwendung starten:
+Öffne beide Dateien und trage ein eigenes sicheres Datenbankpasswort ein. Das Passwort muss in beiden Dateien identisch sein.
 
-   docker compose up -d --build
+- In `.env`: Wert von `POSTGRES_PASSWORD`
+- In `backend/.env`: Passwort innerhalb von `DATABASE_URL`
 
-5. Im Browser öffnen:
+### 3. Anwendung starten
 
-   http://localhost:8081
+```bash
+docker compose up -d --build
+```
+
+Docker Compose startet Datenbank, Backend und Frontend.
+
+### 4. Im Browser öffnen
+
+Auf dem Server:
+```text
+http://localhost:8081
+```
+
+Von einem anderen Gerät im lokalen Netzwerk:
+```text
+http://SERVER-IP:8081
+```
+
+Ersetze `SERVER-IP` durch die lokale IP-Adresse deines Servers.
 
 ## Daten und Backups
 
-Rezeptdaten und Bilder werden lokal gespeichert.
-Das Verzeichnis `data/` enthält die Datenbank und Uploads.
-Dieses Verzeichnis sollte regelmäßig gesichert werden.
+Die persistenten Daten liegen im Projektverzeichnis:
+
+- `data/postgres/`: PostgreSQL-Datenbank
+- `data/uploads/`: hochgeladene Rezeptbilder
+
+Sichere diese Verzeichnisse regelmäßig. Sie enthalten deine persönlichen Rezepte und Bilder. Die Verzeichnisse werden beim ersten Start automatisch durch Docker bzw. das Backend angelegt.
+
+## Aktualisieren
+
+Im Projektverzeichnis:
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+## Sicherheitshinweis
+
+Die Anwendung enthält derzeit keine Benutzeranmeldung. Betreibe sie deshalb nur in einem vertrauenswürdigen lokalen Netzwerk oder über ein entsprechend abgesichertes VPN. Stelle die Ports nicht direkt öffentlich ins Internet. Für einen externen Zugriff sollte zuerst eine geeignete Authentifizierung und HTTPS eingerichtet werden.
 
 ## Lizenz
 
-Dieses Projekt steht unter der MIT-Lizenz.
-Siehe LICENSE.
+Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).
