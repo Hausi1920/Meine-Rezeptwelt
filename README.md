@@ -110,6 +110,10 @@ docker compose up -d --build
 
 Die Anwendung enthält derzeit keine Benutzeranmeldung. Betreibe sie deshalb nur in einem vertrauenswürdigen lokalen Netzwerk oder über ein entsprechend abgesichertes VPN. Stelle die Ports nicht direkt öffentlich ins Internet. Für einen externen Zugriff sollte zuerst eine geeignete Authentifizierung und HTTPS eingerichtet werden.
 
+## Versionen und Änderungen
+
+Die aktuelle Version und frühere Änderungen findest du im [Changelog](CHANGELOG.md) und unter [GitHub Releases](https://github.com/Hausi1920/Meine-Rezeptwelt/releases).
+
 ## Lizenz
 
 Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).
