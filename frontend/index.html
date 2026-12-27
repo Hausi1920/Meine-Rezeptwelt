@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151515">
+<title>Rezeptwelt</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#141414; --panel:#202020; --panel2:#292929;
+  --text:#f5f2ed; --muted:#aaa49b; --accent:#e9a45b;
+  --border:#353535;
+}
+body.light {
+  color-scheme:light;
+  --bg:#f5f3ef; --panel:#fff; --panel2:#eeeae4;
+  --text:#292722; --muted:#777168; --accent:#b96c25;
+  --border:#e4ded5;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial, sans-serif;transition:.2s;
+}
+header {
+  height:76px;padding:0 5%;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border);
+  background:var(--panel);
+}
+.logo {font-size:25px;font-weight:800;letter-spacing:-1px}
+.logo span {color:var(--accent)}
+.header-actions {display:flex;gap:12px;align-items:center}
+button {
+  border:0;border-radius:10px;padding:12px 17px;
+  background:var(--accent);color:#21180f;font-weight:700;
+  cursor:pointer;font-size:14px;
+}
+button.secondary {background:var(--panel2);color:var(--text)}
+button:hover {filter:brightness(1.1)}
+main {max-width:1250px;margin:0 auto;padding:42px 24px}
+.hero {margin-bottom:32px}
+.eyebrow {color:var(--accent);font-size:12px;font-weight:bold;letter-spacing:2px}
+h1 {font-size:36px;margin:10px 0}
+.subtitle {color:var(--muted);margin:0}
+.toolbar {
+  display:flex;gap:12px;flex-wrap:wrap;margin:28px 0;
+}
+input,textarea {
+  width:100%;background:var(--panel);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;
+  padding:13px;font:inherit;outline:none;
+}
+input:focus,textarea:focus {border-color:var(--accent)}
+.search {flex:1;min-width:220px}
+.stats {color:var(--muted);font-size:13px;margin-bottom:18px}
+.grid {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));
+  gap:20px;
+}
+.recipe {
+  position:relative;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;cursor:pointer;
+  transition:transform .2s,border-color .2s;
+}
+.recipe-favorite {
+  position:absolute;top:10px;right:10px;z-index:1;
+  width:42px;height:42px;padding:0;border-radius:50%;
+  background:#141414d9;color:#fff;font-size:23px;line-height:1;
+}
+.recipe-favorite[aria-pressed="true"] {
+  color:#ffd43b;
+  text-shadow:0 0 7px #ffd43b88;
+  box-shadow:0 0 0 2px #ffd43b55;
+}
+#toggleDetailFavorite[aria-pressed="true"] {color:#ffd43b}
+.recipe-modes {display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.recipe-mode[aria-pressed="true"] {background:var(--accent);color:#21180f}
+.recipe:hover {transform:translateY(-4px);border-color:var(--accent)}
+.photo {
+  height:180px;background:var(--panel2);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:42px;overflow:hidden;
+}
+.photo img {width:100%;height:100%;object-fit:cover}
+.recipe-content {padding:17px}
+.recipe h3 {margin:0 0 9px;font-size:18px}
+.recipe p {color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.meta {display:flex;gap:15px;color:var(--muted);font-size:12px;margin-top:16px}
+.empty {grid-column:1/-1;padding:60px 20px;text-align:center;color:var(--muted)}
+.overlay {
+  display:none;position:fixed;inset:0;background:#000b;
+  z-index:5;overflow:auto;padding:25px;
+}
+.overlay.show {display:block}
+.dialog {
+  max-width:680px;margin:30px auto;background:var(--panel);
+  border:1px solid var(--border);border-radius:18px;padding:25px;
+}
+.dialog h2 {margin-top:0}
+.field {margin:15px 0}
+.field label {display:block;margin-bottom:7px;font-size:13px;color:var(--muted)}
+.field textarea {min-height:100px;resize:vertical}
+.dialog-actions {display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.detail-photo {width:100%;max-height:300px;object-fit:cover;border-radius:12px}
+.detail-text {white-space:pre-wrap;line-height:1.7;color:var(--muted)}
+.close {float:right}
+footer {text-align:center;color:var(--muted);font-size:12px;padding:30px}
+
+.page-view { display:none; }
+.page-view.active { display:block; }
+
+.bottom-nav {
+  position:fixed;
+  z-index:4;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:var(--panel);
+  border-top:1px solid var(--border);
+}
+.bottom-nav.hidden {display:none}
+.shopping-shortcut {margin-left:auto}
+
+.nav-button {
+  flex:1;
+  max-width:240px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  background:transparent;
+  color:var(--muted);
+  border:1px solid transparent;
+  padding:12px;
+}
+
+.nav-button span { font-size:20px; }
+.nav-button small { font-size:14px; font-weight:700; }
+.nav-button.active {
+  background:var(--panel2);
+  color:var(--accent);
+  border-color:var(--border);
+}
+
+body { padding-bottom:85px; }
+footer { padding-bottom:100px; }
+@media(max-width:600px) {
+  header {padding:0 17px}
+  main {padding:30px 16px}
+  h1 {font-size:29px}
+  .header-actions button {padding:10px}
+  .overlay {padding:8px}
+  .dialog {margin:12px auto;padding:18px}
+}
+
+.shopping-panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:22px;
+  margin:28px 0;
+}
+.shopping-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.shopping-add-form {
+  display:grid;
+  grid-template-columns:minmax(180px,2fr) minmax(80px,.7fr) minmax(100px,.8fr) auto;
+  gap:10px;
+  margin:18px 0;
+  align-items:center;
+}
+.shopping-add-form input {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--panel2);
+  color:var(--text);
+}
+.shopping-add-form button { white-space:nowrap; }
+@media(max-width:650px) {
+  .shopping-add-form { grid-template-columns:1fr 1fr; }
+  .shopping-add-form input:first-child { grid-column:1 / -1; }
+}
+
+.shopping-list {
+  display:grid;
+  gap:10px;
+  margin-top:18px;
+}
+.shopping-item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px;
+  background:var(--panel2);
+  border-radius:10px;
+}
+.shopping-item label {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+  flex:1;
+}
+.shopping-item input { width:18px; height:18px; }
+.shopping-item.done span {
+  text-decoration:line-through;
+  opacity:.5;
+}
+.shopping-delete {
+  background:transparent;
+  color:var(--muted);
+  padding:8px;
+}
+.shopping-progress {
+  height:7px;
+  background:var(--panel2);
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:15px;
+}
+.shopping-progress div {
+  height:100%;
+  background:var(--accent);
+  transition:width .2s;
+}
+
+@media(max-width:650px) {
+  .shopping-panel {
+    padding:15px;
+    margin:12px 0;
+  }
+
+  .shopping-add-form {
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+
+  .shopping-add-form input:first-child {
+    grid-column:auto;
+  }
+
+  .shopping-add-form input,
+  .shopping-add-form button {
+    min-height:48px;
+    font-size:16px;
+  }
+
+  .shopping-add-form button {
+    width:100%;
+  }
+
+  .shopping-item {
+    min-height:58px;
+    padding:14px;
+  }
+
+  .shopping-item input[type="checkbox"] {
+    width:24px;
+    height:24px;
+    flex-shrink:0;
+    accent-color:var(--accent);
+  }
+
+  .shopping-item label {
+    gap:14px;
+    font-size:16px;
+  }
+
+  .shopping-delete {
+    min-width:44px;
+    min-height:44px;
+    font-size:18px;
+  }
+
+  .shopping-progress {
+    height:12px;
+  }
+
+  .shopping-head h2 {
+    font-size:21px;
+  }
+}
+
+
+.shopping-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:14px 0;
+}
+@media print {
+  body * { visibility:hidden !important; }
+  #shoppingPanel, #shoppingPanel * { visibility:visible !important; }
+  #shoppingPanel {
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    border:0;
+    background:white !important;
+    color:black !important;
+    box-shadow:none;
+  }
+  #shoppingPanel .shopping-actions,
+  #shoppingPanel .shopping-head button,
+  #shoppingPanel .shopping-add-form,
+  #shoppingPanel .shopping-progress,
+  #shoppingPanel .shopping-item.done,
+  #shoppingPanel .shopping-delete {
+    display:none !important;
+  }
+  #shoppingPanel .shopping-item {
+    background:white !important;
+    color:black !important;
+    border:1px solid #ccc;
+  }
+  #shoppingPanel .shopping-item span,
+  #shoppingPanel h2,
+  #shoppingPanel h3,
+  #shoppingPanel .subtitle {
+    color:black !important;
+  }
+}
+\n</style>
+</head>
+<body>
+<header>
+  <div class="logo">Meine<span>Rezeptwelt.</span></div>
+  <div class="header-actions">
+    <button class="secondary" id="themeBtn" title="Hell/Dunkel">☀ / ☾</button>
+    <button id="addBtn">＋ Rezept</button>
+  </div>
+</header>
+
+<main>
+  <section class="page-view active" id="recipesView">
+    <section class="hero">
+      <div class="eyebrow">DEINE PERSÖNLICHE SAMMLUNG</div>
+      <h1>Was kochen wir heute?</h1>
+      <p class="subtitle">Deine Lieblingsrezepte. Alles an einem Ort.</p>
+    </section>
+
+    <div class="toolbar">
+      <input class="search" id="search" placeholder="⌕  Rezept suchen ...">
+      <select id="categoryFilter" class="search" style="margin-top:10px"><option value="">Alle Kategorien</option></select>
+      <div class="recipe-modes" role="group" aria-label="Rezeptansicht">
+        <button type="button" class="recipe-mode" data-view="all" aria-pressed="true">Alle Rezepte</button>
+        <button type="button" class="recipe-mode secondary" data-view="favorites" aria-pressed="false">★ Favoriten</button>
+        <button type="button" class="recipe-mode secondary" data-view="recent" aria-pressed="false">Zuletzt angesehen</button>
+        <button type="button" class="secondary shopping-shortcut" id="shoppingTopBtn">🛒 Einkaufsliste</button>
+      </div>
+    </div>
+    <div class="stats" id="stats">Rezepte werden geladen ...</div>
+    <section class="grid" id="recipes"></section>
+  </section>
+
+  <section class="page-view" id="shoppingView">
+<section class="shopping-panel" id="shoppingPanel">
+  <div class="shopping-head">
+    <h2>🛒 Meine Einkaufsliste</h2>
+    <button type="button" class="secondary"
+      id="clearShoppingBtn">Liste leeren</button>
+  </div>
+  <div class="shopping-actions">
+    <button type="button" class="secondary" id="copyShoppingBtn">📋 Kopieren</button>
+    <button type="button" class="secondary" id="shareShoppingBtn">📱 WhatsApp</button>
+    <button type="button" class="secondary" id="printShoppingBtn">🖨️ Drucken</button>
+  </div>
+  <p class="subtitle" id="shoppingStats">Einkaufsliste wird geladen ...</p>
+  <div class="shopping-progress">
+    <div id="shoppingProgress" style="width:0%"></div>
+  </div>
+  <form id="shoppingAddForm" class="shopping-add-form">
+    <input id="shoppingName" type="text" placeholder="Artikel, z. B. Äpfel" required maxlength="200">
+    <input id="shoppingAmount" type="text" placeholder="Menge">
+    <input id="shoppingUnit" type="text" placeholder="Einheit">
+    <button type="submit">＋ Hinzufügen</button>
+  </form>
+  <div class="shopping-list" id="shoppingItems"></div>
+  </section>
+  </section>
+
+</main>
+
+<nav class="bottom-nav hidden" id="bottomNav" aria-label="Hauptnavigation">
+  <button type="button" class="nav-button active" id="navRecipes">
+    <span>🍳</span><small>Rezepte</small>
+  </button>
+  <button type="button" class="nav-button" id="navShopping">
+    <span>🛒</span><small>Einkaufsliste</small>
+  </button>
+</nav>
+
+<footer>Meine Rezeptwelt · Deine Küche, deine Rezepte</footer>
+
+<div class="overlay" id="formOverlay">
+  <div class="dialog">
+    <button class="secondary close" id="closeForm">✕</button>
+    <h2>Neues Rezept</h2>
+    <form id="recipeForm">
+      <div class="field" style="border:1px solid var(--border);padding:14px;border-radius:12px">
+        <h3>Rezept-Import</h3>
+        <small>Füge einen kopierten Rezepttext hier ein. Die Sortierung läuft lokal und kostenlos.</small>
+        <textarea id="recipeImportText" rows="7" placeholder="Hier den kompletten Rezepttext einfügen ..."></textarea>
+        <button type="button" id="sortRecipeText" class="secondary">Text automatisch sortieren</button>
+        <p id="recipeImportMessage" class="subtitle"></p>
+        <div id="recipeImportReview" style="display:none;margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:10px"></div>
+      </div>
+      <div class="field">
+        <label>Rezeptname *</label>
+        <input id="title" required maxlength="200" placeholder="z. B. Lasagne">
+      </div>
+      <div class="field">
+        <label>Rezeptbild</label>
+<button type="button" id="takeRecipePhoto">Foto aufnehmen</button>
+<button type="button" id="chooseRecipeImage">Galerie / Dateien</button>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+  <button type="button" id="rotateLeft" class="secondary">↶ Links</button>
+  <button type="button" id="rotateRight" class="secondary">↷ Rechts</button>
+  <button type="button" id="resetRotation" class="secondary">Original</button>
+</div>
+<input id="recipeImageCamera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+<input id="recipeImageGallery" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<img id="recipeImagePreview" style="display:none;width:240px;height:240px;max-width:100%;object-fit:contain;object-position:center;border-radius:12px;margin:10px auto;background:var(--panel2);transform-origin:center center" alt="Rezeptbild-Vorschau">        <small>JPG, PNG oder WebP, maximal 10 MB.</small>
+      </div>
+      <div class="field">
+        <label>Beschreibung</label>
+        <textarea id="description" placeholder="Eine kurze Beschreibung ..."></textarea>
+      </div>
+      <div class="field">
+        <label>Kategorien (Mehrfachauswahl möglich)</label>
+            <select id="recipeCategories" multiple size="8" style="width:100%;padding:10px;">
+              <optgroup label="Gerichte">
+                <option>Hauptgerichte</option>
+                <option>Beilagen</option>
+                <option>Suppen & Eintöpfe</option>
+                <option>Salate</option>
+                <option>Vorspeisen & Snacks</option>
+              </optgroup>
+              <optgroup label="Backen & Süßes">
+                <option>Desserts & Kuchen</option>
+                <option>Frühstück</option>
+                <option>Brot & Backen</option>
+              </optgroup>
+              <optgroup label="Getränke">
+                <option>Alkoholfreie Getränke</option>
+                <option>Cocktails mit Alkohol</option>
+                <option>Smoothies & Shakes</option>
+                <option>Limonaden & Eistee</option>
+                <option>Kaffee & Heißgetränke</option>
+                <option>Bowle & Partygetränke</option>
+                <option>Slushi & Frozen Drinks</option>
+              </optgroup>
+              <optgroup label="Küchengeräte">
+                <option>Airfryer</option>
+                <option>Ninja Creami</option>
+                <option>Thermomix</option>
+                <option>OptiGrill</option>
+              </optgroup>
+            </select>
+            <small>Mehrere Kategorien mit STRG (PC) oder durch Antippen auswählen.</small>
+            <label>Zutaten (eine Zutat pro Zeile)</label>
+        <textarea id="ingredients" placeholder="500 g Nudeln&#10;2 Zwiebeln&#10;..."></textarea>
+      </div>
+      <div class="field">
+        <label>Zubereitung (ein Schritt pro Zeile)</label>
+        <textarea id="instructions" placeholder="Zwiebeln schneiden ...&#10;Alles anbraten ..."></textarea>
+      </div>
+      <div class="field">
+        <label>Portionen</label>
+        <input id="servings" type="number" min="1" value="4">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field">
+          <label>Vorbereitung (Minuten)</label>
+          <input id="prep" type="number" min="0" placeholder="15">
+        </div>
+        <div class="field">
+          <label>Kochzeit (Minuten)</label>
+          <input id="cook" type="number" min="0" placeholder="30">
+        </div>
+      </div>
+      <p id="formMessage" class="subtitle"></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="cancelForm">Abbrechen</button>
+        <button type="submit">Rezept speichern</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="detailOverlay">
+  <div class="dialog">
+    <button class="secondary close" id="closeDetail">✕</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<script>
+const API = "/api";
+let allRecipes = [];
+let recipeViewMode = "all";
+
+const $ = id => document.getElementById(id);
+const formOverlay = $("formOverlay");
+
+const detailOverlay = $("detailOverlay");
+
+function showPage(page) {
+  const recipesActive = page === "recipes";
+
+  $("recipesView").classList.toggle("active", recipesActive);
+  $("shoppingView").classList.toggle("active", !recipesActive);
+  $("navRecipes").classList.toggle("active", recipesActive);
+  $("navShopping").classList.toggle("active", !recipesActive);
+  $("bottomNav").classList.toggle("hidden", recipesActive);
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("navRecipes").onclick = () => showPage("recipes");
+$("navShopping").onclick = () => showPage("shopping");
+$("shoppingTopBtn").onclick = () => showPage("shopping");
+
+
+$("themeBtn").onclick = () => {
+  document.body.classList.toggle("light");
+  localStorage.setItem("rezeptwelt-theme",
+    document.body.classList.contains("light") ? "light" : "dark");
+};
+if (localStorage.getItem("rezeptwelt-theme") === "light")
+  document.body.classList.add("light");
+
+function showForm() {
+  if (!editingRecipeId) {
+    $("recipeForm").reset();
+    editingImagePath = null;
+    $("recipeImagePreview").src = "";
+    $("recipeImagePreview").style.display = "none";
+clearRecipeImageInputs();    $("formOverlay").querySelector("h2").textContent = "Neues Rezept";
+    $("recipeForm").querySelector('button[type="submit"]').textContent = "Rezept speichern";
+    $("formMessage").textContent = "";
+  }
+  formOverlay.classList.add("show");
+}
+function hideForm() {
+  formOverlay.classList.remove("show");
+  editingRecipeId = null;
+  editingImagePath = null;
+}
+$("addBtn").onclick = showForm;
+$("closeForm").onclick = hideForm;
+$("cancelForm").onclick = hideForm;
+$("closeDetail").onclick = () => detailOverlay.classList.remove("show");
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function loadRecipes() {
+  try {
+    const response = await fetch(API + "/recipes");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    allRecipes = await response.json();
+    await loadRecipeMeta();
+    renderRecipes();
+  } catch (error) {
+    $("stats").textContent = "Verbindung zur Rezeptdatenbank fehlgeschlagen.";
+    $("recipes").innerHTML =
+      '<div class="empty">Die Rezepte konnten nicht geladen werden.<br>Bitte prüfe, ob das Backend läuft.</div>';
+    console.error(error);
+  }
+}
+
+async function loadRecipeMeta() {
+  try {
+    const response = await fetch(API + "/recipes/meta");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const metadata = await response.json();
+    allRecipes = allRecipes.map(recipe => {
+      const meta = metadata[String(recipe.id)] || {};
+      return {
+        ...recipe,
+        is_favorite: Boolean(meta.is_favorite),
+        last_viewed_at: meta.last_viewed_at || null,
+      };
+    });
+  } catch (error) {
+    console.warn("Favoriten und zuletzt angesehene Rezepte konnten nicht geladen werden.", error);
+    allRecipes = allRecipes.map(recipe => ({
+      ...recipe,
+      is_favorite: Boolean(recipe.is_favorite),
+      last_viewed_at: recipe.last_viewed_at || null,
+    }));
+  }
+}
+
+function renderRecipes() {
+  const query = $("search").value.toLowerCase();
+  const category = $("categoryFilter").value;
+  const matchingRecipes = allRecipes.filter(r =>
+    (!category || (r.categories || []).includes(category)) &&
+    (
+      (r.title || "").toLowerCase().includes(query) ||
+      (r.description || "").toLowerCase().includes(query)
+    )
+  );
+  let recipes = matchingRecipes;
+  if (recipeViewMode === "favorites")
+    recipes = matchingRecipes.filter(r => r.is_favorite);
+  if (recipeViewMode === "recent")
+    recipes = matchingRecipes
+      .filter(r => r.last_viewed_at)
+      .sort((a, b) => Date.parse(b.last_viewed_at) - Date.parse(a.last_viewed_at));
+
+  $("stats").textContent = recipes.length + " Rezepte";
+  $("recipes").innerHTML = recipes.length ? recipes.map(r => `
+    <article class="recipe" data-id="${r.id}">
+      <button type="button" class="recipe-favorite" data-favorite-id="${r.id}"
+        aria-label="${r.is_favorite ? "Aus Favoriten entfernen" : "Als Favorit markieren"}"
+        aria-pressed="${r.is_favorite ? "true" : "false"}"
+        title="${r.is_favorite ? "Aus Favoriten entfernen" : "Als Favorit markieren"}">${r.is_favorite ? "★" : "☆"}</button>
+      <div class="photo">
+        ${r.image_path
+          ? `<img src="${escapeHTML(r.image_path)}" alt="${escapeHTML(r.title)}" onerror="this.parentElement.textContent='🍽️'">`
+          : "🍽️"}
+      </div>
+      <div class="recipe-content">
+        <h3>${escapeHTML(r.title)}</h3>
+        <p>${escapeHTML(r.description || "Ein leckeres Rezept aus Deiner Sammlung.")}</p>
+        <div class="meta">
+          <span>👥 ${r.servings || 4} Portionen</span>
+          <span>◷ Vorbereitung: ${r.prep_time ?? "–"} Min. · Kochzeit: ${r.cook_time ?? "–"} Min.</span>
+        </div>
+      </div>
+    </article>
+  `).join("") : '<div class="empty">Noch keine Rezepte gefunden.<br>Füge Dein erstes Rezept hinzu!</div>';
+
+  document.querySelectorAll(".recipe").forEach(card => {
+    card.onclick = () => showDetail(Number(card.dataset.id));
+    card.querySelector("[data-favorite-id]").onclick = event => {
+      event.stopPropagation();
+      toggleRecipeFavorite(Number(card.dataset.id));
+    };
+  });
+}
+
+$("search").addEventListener("input", renderRecipes);
+
+$("categoryFilter").innerHTML =
+  '<option value="">Alle Kategorien</option>' +
+  [...new Set([...$("recipeCategories").options].map(o => o.value).filter(Boolean))]
+    .map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+$("categoryFilter").addEventListener("change", renderRecipes);
+
+document.querySelectorAll(".recipe-mode").forEach(button => {
+  button.onclick = () => {
+    recipeViewMode = button.dataset.view;
+    document.querySelectorAll(".recipe-mode").forEach(item => {
+      const active = item === button;
+      item.setAttribute("aria-pressed", String(active));
+      item.classList.toggle("secondary", !active);
+    });
+    renderRecipes();
+  };
+});
+
+async function toggleRecipeFavorite(recipeId) {
+  const recipe = allRecipes.find(item => item.id === recipeId);
+  if (!recipe) return;
+  try {
+    const response = await fetch(API + "/recipes/" + recipeId + "/favorite", {
+      method: "PATCH",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({is_favorite: !recipe.is_favorite})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail || "Favorit konnte nicht gespeichert werden.");
+    recipe.is_favorite = result.is_favorite;
+    recipe.last_viewed_at = result.last_viewed_at || recipe.last_viewed_at || null;
+    renderRecipes();
+    const detailButton = $("toggleDetailFavorite");
+    if (detailButton && activeDetailRecipe?.id === recipeId) {
+      detailButton.textContent = recipe.is_favorite ? "★ Favorit" : "☆ Als Favorit markieren";
+      detailButton.setAttribute("aria-pressed", String(recipe.is_favorite));
+    }
+  } catch (error) {
+    alert("Fehler: " + error.message);
+  }
+}
+
+async function markRecipeViewed(recipeId) {
+  try {
+    const response = await fetch(API + "/recipes/" + recipeId + "/view", {method: "POST"});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const result = await response.json();
+    const recipe = allRecipes.find(item => item.id === recipeId);
+    if (recipe) {
+      recipe.is_favorite = result.is_favorite;
+      recipe.last_viewed_at = result.last_viewed_at;
+      if (recipeViewMode === "recent") renderRecipes();
+    }
+  } catch (error) {
+    console.warn("Der Aufruf konnte nicht als zuletzt angesehen gespeichert werden.", error);
+  }
+}
+
+
+
+// Kostenloser lokaler Rezept-Import ohne externe API
+$("sortRecipeText").addEventListener("click", () => {
+  const raw = $("recipeImportText").value.trim();
+  const message = $("recipeImportMessage");
+
+  if (!raw) {
+    message.textContent = "Bitte zuerst einen Rezepttext einfügen.";
+    return;
+  }
+
+  const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  const clean = x => x.replace(/^#+\s*/, "").replace(/^[-•*]\s*/, "").trim();
+  const norm = x => clean(x).replace(/:$/, "").toLowerCase();
+
+  const ingredientHeaders = [
+    "zutaten", "zutatenliste", "du brauchst", "das brauchst du",
+    "zutaten für", "was du brauchst"
+  ];
+  const instructionHeaders = [
+    "zubereitung", "zubereitungsschritte", "so geht's",
+    "so gehts", "anleitung", "rezeptzubereitung",
+    "und so wird's gemacht"
+  ];
+
+  const ingredientPattern =
+    /^(?:(?:\d+\s*)?[½¼¾⅓⅔⅛⅜⅝⅞]|\d+\/\d+|\d+(?:[,.]\d+)?(?:\s*[½¼¾⅓⅔⅛⅜⅝⅞])?)\s*(?:kg|g|mg|ml|cl|dl|l|el|tl|stk\.?|stück|prise[n]?|päckchen|packung|bund|dose[n]?|becher|scheibe[n]?|tasse[n]?|zehe[n]?)?\s*.+$/i;
+
+  const ingredientWords =
+    /^(salz|pfeffer|zucker|mehl|wasser|öl|olivenöl|butter|milch|sahne|essig|zimt|muskat|knoblauch|zwiebel|zwiebeln|kräuter|petersilie|schnittlauch|vanille|backpulver|hefe)\b/i;
+
+  const actionWords = /\b(schneiden|schälen|würfeln|hacken|rühren|vermischen|unterheben|zugeben|hinzufügen|erhitzen|anbraten|kochen|backen|braten|köcheln|vorheizen|abkühlen|servieren|bestreuen|füllen|formen|ausrollen|verrühren|abschmecken|würzen|geben|übergießen)\b/i;
+
+  let title = "";
+  let ingredients = [];
+  let instructions = [];
+  let unclearLines = [];
+  let section = "";
+
+  function setTime(id, value) {
+    const h = value.match(/(\d+)\s*(?:stunden?|std\.?|h)\b/i);
+    const m = value.match(/(\d+)\s*(?:minuten?|min\.?)\b/i);
+    let total = (h ? Number(h[1]) * 60 : 0) + (m ? Number(m[1]) : 0);
+    if (!total) {
+      const only = value.match(/(\d+)/);
+      if (only) total = Number(only[1]);
+    }
+    if (total > 0) $(id).value = total;
+  }
+
+  // Zuerst den Titel erkennen, auch wenn "für 4 Personen" darin steht.
+  const titleLine = lines.find(line =>
+    !/^(zutaten|zubereitung|anleitung)\s*:?$/i.test(clean(line)) &&
+    !ingredientPattern.test(clean(line)) &&
+    !/^(vorbereitung|arbeitszeit|kochzeit|backzeit|garzeit|portionen|ergibt)\s*:/i.test(clean(line))
+  );
+
+  if (titleLine) {
+    title = clean(titleLine).replace(/\s+für\s+\d+\s+(?:personen|portionen).*$/i, "").trim();
+  }
+
+  for (const original of lines) {
+    const line = clean(original);
+    const n = norm(line);
+
+    if (line === titleLine) {
+      const servingInTitle = line.match(/für\s+(\d+)\s+(?:personen|portionen)/i);
+      if (servingInTitle) $("servings").value = servingInTitle[1];
+      continue;
+    }
+
+    if (ingredientHeaders.some(h => n === h || n.startsWith(h + " "))) {
+      section = "ingredients";
+      continue;
+    }
+
+    if (instructionHeaders.some(h => n === h || n.startsWith(h + " "))) {
+      section = "instructions";
+      continue;
+    }
+
+    const serving = line.match(/(?:portionen?|ergibt|für)\s*:?\s*(\d+)\s*(?:personen|portionen?)?/i);
+    const prep = line.match(/(?:vorbereitung(?:szeit)?|arbeitszeit)\s*:?\s*(.*)/i);
+    const cook = line.match(/(?:kochzeit|backzeit|garzeit|gesamtzeit|zubereitungszeit)\s*:?\s*(.*)/i);
+
+    if (serving) $("servings").value = serving[1];
+    if (prep) setTime("prep", prep[1]);
+    if (cook) setTime("cook", cook[1]);
+    if (serving || prep || cook) continue;
+
+    if (section === "ingredients") {
+      ingredients.push(line);
+      continue;
+    }
+
+    if (section === "instructions") {
+      instructions.push(line.replace(/^\d+[.)]\s*/, ""));
+      continue;
+    }
+
+    // Automatische Erkennung ohne Abschnittsüberschriften
+    if (actionWords.test(line) || /^\d+[.)]\s*/.test(line)) {
+      instructions.push(line.replace(/^\d+[.)]\s*/, ""));
+    } else if (ingredientPattern.test(line) || ingredientWords.test(line)) {
+      ingredients.push(line);
+    } else {
+      unclearLines.push(line);
+    }
+  }
+
+  // Fließtext ohne Zeilenumbrüche vorsichtig aufteilen.
+  if (!ingredients.length && !instructions.length) {
+    message.textContent = "Keine Zutaten oder Zubereitung erkannt. Bitte Text mit Zeilenumbrüchen einfügen.";
+  }
+
+  $("title").value = title;
+  $("ingredients").value = ingredients.join("\n");
+  $("instructions").value = instructions.join("\n");
+
+  // Automatische Kategorie-Vorschläge
+  const text = (title + " " + raw).toLowerCase();
+  const categoryRules = [
+    ["Airfryer", /airfryer|heißluftfritteuse|heissluftfritteuse/],
+    ["Ninja Creami", /ninja\s*creami|creami/],
+    ["Thermomix", /thermomix|tm[3567]\b/],
+    ["OptiGrill", /optigrill|opti\s*grill/],
+    ["Slushi & Frozen Drinks", /slushi|slushy|slush|frozen drink/],
+    ["Cocktails mit Alkohol", /cocktail|gin\b|vodka|wodka|rum\b|tequila/],
+    ["Smoothies & Shakes", /smoothie|shake\b|milchshake/],
+    ["Limonaden & Eistee", /limonade|eistee|eis tee/],
+    ["Kaffee & Heißgetränke", /kaffee|cappuccino|latte macchiato|heiße schokolade/],
+    ["Bowle & Partygetränke", /bowle|partygetränk/],
+    ["Alkoholfreie Getränke", /getränk|saft|sirup/],
+    ["Desserts & Kuchen", /kuchen|torte|dessert|pudding|mousse|brownie|cheesecake|käsekuchen/],
+    ["Brot & Backen", /brot|brötchen|baguette|pizza|backen|teig|hefe/],
+    ["Frühstück", /frühstück|porridge|müsli|pfannkuchen|pancake/],
+    ["Suppen & Eintöpfe", /suppe|eintopf|brühe/],
+    ["Salate", /salat\b/],
+    ["Vorspeisen & Snacks", /snack|fingerfood|wraps?|häppchen|dip\b/],
+    ["Beilagen", /beilage|kartoffelpüree|reis als beilage/],
+    ["Hauptgerichte", /nudeln|pasta|fleisch|hähnchen|huhn|schnitzel|auflauf|lasagne|curry|fisch|kartoffelgratin/]
+  ];
+
+  const select = $("recipeCategories");
+  const matches = categoryRules
+    .filter(([category, pattern]) => pattern.test(text))
+    .map(([category]) => category)
+    .filter(category => Array.from(select.options).some(o => o.value === category));
+
+  if (matches.length) {
+    Array.from(select.options).forEach(o => {
+      o.selected = matches.includes(o.value);
+    });
+  }
+
+  message.textContent =
+    "Erkannt: " + ingredients.length + " Zutaten, " +
+    instructions.length + " Zubereitungsschritte" +
+    (matches.length ? " · Kategorien: " + matches.join(", ") : "") +
+    (unclearLines.length
+      ? "\n\nBITTE PRÜFEN:\n" + unclearLines.map(x => "• " + x).join("\n")
+      : "") +
+    ". Bitte Ergebnis kontrollieren.";
+
+  // Interaktive Prüfliste für unklare Rezeptzeilen
+  const review = $("recipeImportReview");
+  review.innerHTML = "";
+  review.style.display = unclearLines.length ? "block" : "none";
+
+  if (unclearLines.length) {
+    const heading = document.createElement("h4");
+    heading.textContent = "Bitte noch zuordnen (" + unclearLines.length + ")";
+    review.appendChild(heading);
+
+    unclearLines.forEach((line, index) => {
+      const item = document.createElement("div");
+      item.style.cssText = "padding:10px 0;border-bottom:1px solid var(--border)";
+
+      const text = document.createElement("p");
+      text.textContent = line;
+      text.style.margin = "0 0 8px";
+      item.appendChild(text);
+
+      const actions = document.createElement("div");
+      actions.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
+
+      [
+        ["Als Zutat", "ingredient"],
+        ["Als Zubereitung", "instruction"],
+        ["Ignorieren", "ignore"]
+      ].forEach(([label, action]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "secondary";
+        button.textContent = label;
+        button.style.fontSize = "12px";
+
+        button.addEventListener("click", () => {
+          if (action === "ingredient") {
+            const field = $("ingredients");
+            field.value = [field.value.trim(), line].filter(Boolean).join("\n");
+          } else if (action === "instruction") {
+            const field = $("instructions");
+            field.value = [field.value.trim(), line].filter(Boolean).join("\n");
+          }
+
+          item.remove();
+
+          const remaining = review.querySelectorAll("[data-review-item]").length;
+          review.querySelector("h4").textContent =
+            "Bitte noch zuordnen (" + remaining + ")";
+
+          if (remaining === 0) {
+            review.style.display = "none";
+            message.textContent = "Alle Textzeilen wurden zugeordnet.";
+          }
+        });
+
+        actions.appendChild(button);
+      });
+
+      item.dataset.reviewItem = String(index);
+      item.appendChild(actions);
+      review.appendChild(item);
+    });
+  }
+});
+
+$("recipeForm").onsubmit = async event => {
+  event.preventDefault();
+  const message = $("formMessage");
+  message.textContent = "Rezept wird gespeichert ...";
+  const lines = id => $(id).value.split("\n").map(x => x.trim()).filter(Boolean);
+  const data = {
+    title: $("title").value.trim(),
+    categories: Array.from($("recipeCategories").selectedOptions).map(option => option.value),
+    description: $("description").value.trim() || null,
+    ingredients: lines("ingredients").map(line => {
+      const match = line.match(/^((?:\d+\s*)?[½¼¾⅓⅔⅛⅜⅝⅞]|\d+\/\d+|\d+(?:[,.]\d+)?(?:\s*[½¼¾⅓⅔⅛⅜⅝⅞])?)?\s*(kg|g|mg|l|ml|EL|TL|Stk\.?|Prisen?)?\s*(.*)$/i);
+      return {
+        amount: match?.[1] || "",
+        unit: match?.[2] || "",
+        name: (match?.[3] || line).trim()
+      };
+    }),
+    instructions: lines("instructions"),
+    servings: Number($("servings").value) || 4,
+    prep_time: $("prep").value === "" ? null : Number($("prep").value),
+    cook_time: $("cook").value === "" ? null : Number($("cook").value)
+  };
+  try {
+    let imagePath = editingImagePath;
+let imageFile =
+  $("recipeImageCamera").files[0] ||
+  $("recipeImageGallery").files[0];
+
+// Wenn ein vorhandenes Rezeptbild gedreht wurde,
+// laden wir auch dieses Bild erneut und bearbeiten es.
+if (!imageFile && editingRecipeId && editingImagePath &&
+    recipeImageRotation !== 0) {
+  const existingResponse = await fetch(editingImagePath);
+
+  if (!existingResponse.ok) {
+    throw new Error("Vorhandenes Rezeptbild konnte nicht geladen werden.");
+  }
+
+  const existingBlob = await existingResponse.blob();
+
+  imageFile = new File(
+    [existingBlob],
+    "rezeptbild." + (
+      existingBlob.type === "image/png" ? "png" :
+      existingBlob.type === "image/webp" ? "webp" : "jpg"
+    ),
+    { type: existingBlob.type || "image/jpeg" }
+  );
+}
+
+// Jede ausgewählte oder vorhandene Bilddatei drehen.
+if (imageFile && recipeImageRotation !== 0) {
+  imageFile = await rotateRecipeImage(
+    imageFile,
+    recipeImageRotation
+  );
+}
+    if (imageFile) {
+      const formData = new FormData();
+      formData.append("file", imageFile);
+
+      const uploadResponse = await fetch(API + "/upload", {
+        method: "POST",
+        body: formData
+      });
+
+      if (!uploadResponse.ok)
+        throw new Error("Bild-Upload fehlgeschlagen: " + await uploadResponse.text());
+
+      const uploadResult = await uploadResponse.json();
+      imagePath = uploadResult.image_path;
+    }
+
+    data.image_path = imagePath;
+
+    const url = editingRecipeId
+      ? API + "/recipes/" + editingRecipeId
+      : API + "/recipes";
+
+    const response = await fetch(url, {
+      method: editingRecipeId ? "PUT" : "POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(await response.text());
+    $("recipeForm").reset();
+    editingRecipeId = null;
+    editingImagePath = null;
+    $("recipeImagePreview").src = "";
+    $("recipeImagePreview").style.display = "none";
+clearRecipeImageInputs();    $("formOverlay").querySelector("h2").textContent = "Neues Rezept";
+    $("recipeForm").querySelector('button[type="submit"]').textContent = "Rezept speichern";
+    $("formMessage").textContent = "";
+    hideForm();
+    await loadRecipes();
+    await loadShoppingList();
+  } catch(error) {
+    message.textContent = "Fehler beim Speichern: " + error.message;
+  }
+};
+
+
+let activeDetailRecipe = null;
+let editingRecipeId = null;
+let editingImagePath = null;
+let detailServings = 4;
+
+function formatIngredientAmount(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return String(value ?? "");
+    return Number(number.toFixed(2)).toLocaleString("de-DE");
+}
+
+function renderDetailIngredients() {
+    if (!activeDetailRecipe) return;
+
+    const base = Math.max(1, Number(activeDetailRecipe.servings) || 4);
+
+    $("detailIngredients").innerHTML =
+        (activeDetailRecipe.ingredients || []).map(item => {
+            if (typeof item === "string")
+                return `<li>${escapeHTML(item)}</li>`;
+
+            const raw = item.amount ?? "";
+            const number = Number(String(raw).replace(",", "."));
+
+            const amount = raw !== "" && Number.isFinite(number)
+                ? formatIngredientAmount(number * detailServings / base)
+                : raw;
+
+            const text = [amount, item.unit, item.name]
+                .filter(v => String(v ?? "").trim())
+                .join(" ");
+
+            return `<li>${escapeHTML(text)}</li>`;
+        }).join("");
+
+    $("detailServings").textContent = detailServings;
+}
+
+function changeDetailServings(delta) {
+    detailServings = Math.max(1, Math.min(99, detailServings + delta));
+    renderDetailIngredients();
+}
+
+function editRecipe(id) {
+    const r = allRecipes.find(item => item.id === id);
+    if (!r) return;
+
+    editingRecipeId = r.id;
+    editingImagePath = r.image_path || null;
+  recipeImageRotation = 0;
+  $("recipeImagePreview").style.transform = "rotate(0deg)";
+
+clearRecipeImageInputs();    const imagePreview = $("recipeImagePreview");
+    imagePreview.src = editingImagePath || "";
+    imagePreview.style.display = editingImagePath ? "block" : "none";
+
+    $("title").value = r.title || "";
+    $("description").value = r.description || "";
+    $("ingredients").value = (r.ingredients || []).map(item => {
+        if (typeof item === "string") return item;
+        return [item.amount, item.unit, item.name].filter(Boolean).join(" ");
+    }).join("\\n");
+    $("instructions").value = (r.instructions || []).join("\\n");
+    $("servings").value = r.servings || 4;
+    $("prep").value = r.prep_time ?? "";
+    $("cook").value = r.cook_time ?? "";
+
+    const categories = r.categories || [];
+    Array.from($("recipeCategories").options).forEach(option => {
+        option.selected = categories.includes(option.value);
+    });
+
+    $("formOverlay").querySelector("h2").textContent = "Rezept bearbeiten";
+    $("recipeForm").querySelector('button[type="submit"]').textContent = "Änderungen speichern";
+    $("formMessage").textContent = "";
+
+    detailOverlay.classList.remove("show");
+    showForm();
+}
+
+function showDetail(id) {
+    const r = allRecipes.find(item => item.id === id);
+    if (!r) return;
+
+    activeDetailRecipe = r;
+    detailServings = Math.max(1, Number(r.servings) || 4);
+
+    $("detailContent").innerHTML = `
+        <h2>${escapeHTML(r.title)}</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="secondary" id="editRecipeBtn">✏️ Rezept bearbeiten</button>
+            <button type="button" class="secondary" id="toggleDetailFavorite" aria-pressed="${r.is_favorite ? "true" : "false"}">${r.is_favorite ? "★ Favorit" : "☆ Als Favorit markieren"}</button>
+            <button type="button" class="secondary" id="deleteRecipeBtn">🗑️ Rezept löschen</button>
+        </div>
+        ${r.image_path
+            ? `<img class="detail-photo" src="${escapeHTML(r.image_path)}" alt="">`
+            : ""}
+
+        <p class="detail-text">${escapeHTML(r.description || "")}</p>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:15px;margin:20px 0;padding:15px;background:var(--card);border-radius:12px">
+            <strong>👥 Portionen</strong>
+            <div style="display:flex;align-items:center;gap:18px">
+                <button type="button" class="secondary" onclick="changeDetailServings(-1)">−</button>
+                <strong id="detailServings" style="font-size:20px">${detailServings}</strong>
+                <button type="button" class="secondary" onclick="changeDetailServings(1)">+</button>
+            </div>
+        </div>
+
+        <p>◷ Vorbereitung: ${r.prep_time ?? "–"} Min. · Kochzeit: ${r.cook_time ?? "–"} Min.</p>
+
+        <h3>Zutaten</h3>
+        <ul id="detailIngredients"></ul>
+
+<h3>Einkaufsliste</h3>
+<button type="button" class="secondary" id="addToShoppingBtn">
+    🛒 Zutaten zur Einkaufsliste hinzufügen
+</button>
+<p id="shoppingMessage" class="subtitle" role="status"></p>
+
+        <h3>Zubereitung</h3>
+        <ol>${(r.instructions || []).map(x =>
+            `<li>${escapeHTML(x)}</li>`
+        ).join("")}</ol>
+    `;
+
+    renderDetailIngredients();
+    detailOverlay.classList.add("show");
+
+    $("editRecipeBtn").onclick = () => editRecipe(r.id);
+    $("toggleDetailFavorite").onclick = () => toggleRecipeFavorite(r.id);
+
+    $("deleteRecipeBtn").onclick = async () => {
+        if (!confirm(`Möchtest Du das Rezept "${r.title}" wirklich endgültig löschen?`))
+            return;
+
+        try {
+            const response = await fetch(API + "/recipes/" + r.id, {
+                method: "DELETE"
+            });
+
+            if (!response.ok)
+                throw new Error(await response.text());
+
+            detailOverlay.classList.remove("show");
+            activeDetailRecipe = null;
+
+            await loadRecipes();
+            await loadShoppingList();
+        } catch (error) {
+            alert("Fehler beim Löschen: " + error.message);
+        }
+    };
+
+    const shoppingButton = $("addToShoppingBtn");
+    const shoppingMessage = $("shoppingMessage");
+
+    shoppingButton.onclick = async () => {
+        shoppingButton.disabled = true;
+        shoppingMessage.textContent = "Zutaten werden hinzugefügt ...";
+
+        try {
+            const response = await fetch(API + "/shopping/from-recipe", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    recipe_id: activeDetailRecipe.id,
+                    servings: detailServings
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+            shoppingMessage.textContent =
+                "✓ Zutaten wurden zur Einkaufsliste hinzugefügt.";
+
+        } catch (error) {
+            shoppingMessage.textContent =
+                "Fehler: " + error.message;
+        } finally {
+            shoppingButton.disabled = false;
+        }
+    };
+
+    markRecipeViewed(r.id);
+}
+
+
+
+async function addShoppingItem(event) {
+  event.preventDefault();
+
+  const name = $("shoppingName").value.trim();
+  const amount = $("shoppingAmount").value.trim();
+  const unit = $("shoppingUnit").value.trim();
+
+  if (!name) return;
+
+  const button = $("shoppingAddForm").querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  try {
+    const response = await fetch(API + "/shopping", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({name, amount, unit})
+    });
+
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message || "Artikel konnte nicht gespeichert werden");
+    }
+
+    $("shoppingAddForm").reset();
+    await loadShoppingList();
+    $("shoppingName").focus();
+  } catch (error) {
+    alert("Fehler: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("shoppingAddForm").addEventListener("submit", addShoppingItem);
+
+async function getOpenShoppingText() {
+  const response = await fetch(API + "/shopping");
+  if (!response.ok) throw new Error("Einkaufsliste konnte nicht geladen werden");
+
+  const items = await response.json();
+  const openItems = items.filter(item => !item.checked);
+
+  if (!openItems.length) return "Meine Einkaufsliste ist leer.";
+
+  return "🛒 Meine Einkaufsliste\\n\\n" +
+    openItems.map(item => {
+      const parts = [item.amount, item.unit, item.name]
+        .filter(v => String(v ?? "").trim());
+      return "☐ " + parts.join(" ");
+    }).join("\\n");
+}
+
+document.getElementById("copyShoppingBtn").addEventListener("click", async () => {
+  try {
+    const text = await getOpenShoppingText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.focus();
+      field.select();
+      const success = document.execCommand("copy");
+      field.remove();
+      if (!success) throw new Error("Kopieren wird vom Browser nicht unterstützt");
+    }
+    alert("Einkaufsliste wurde kopiert.");
+  } catch (error) {
+    alert("Kopieren fehlgeschlagen: " + error.message);
+  }
+});
+
+document.getElementById("shareShoppingBtn").addEventListener("click", async () => {
+  try {
+    const text = await getOpenShoppingText();
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  } catch (error) {
+    alert("Teilen fehlgeschlagen: " + error.message);
+  }
+});
+
+document.getElementById("printShoppingBtn").addEventListener("click", () => {
+  window.print();
+});
+
+async function loadShoppingList() {
+  const list = $("shoppingItems");
+  if (!list) return;
+
+  try {
+    const response = await fetch(API + "/shopping");
+    if (!response.ok) throw new Error("Einkaufsliste konnte nicht geladen werden");
+
+    const items = await response.json();
+    const done = items.filter(item => item.checked).length;
+    const total = items.length;
+
+    $("shoppingStats").textContent =
+      total + " Artikel · " + done + " erledigt · " +
+      (total - done) + " offen · " +
+      Math.round(total ? done / total * 100 : 0) + "% erledigt";
+
+    $("shoppingProgress").style.width =
+      (total ? done / total * 100 : 0) + "%";
+
+    $("clearShoppingBtn").disabled = total === 0;
+
+    if (!total) {
+      list.innerHTML = '<div class="empty">Deine Einkaufsliste ist leer.</div>';
+      return;
+    }
+
+    list.innerHTML = (() => {
+  const categories = [
+    ["🥦 Obst & Gemüse", /obst|gemüse|salat|tomate|gurke|paprika|zwiebel|knoblauch|kartoffel|karotte|möhre|apfel|äpfel|äpfeln|banane|zitrone|pilz|brokkoli|blumenkohl|zucchini|spinat|beere|traube|orange/i],
+    ["🥩 Fleisch & Fisch", /fleisch|hackfleisch|hähnchen|huhn|pute|rind|schwein|wurst|schinken|speck|fisch|lachs|thunfisch|garnele/i],
+    ["🧀 Kühlregal", /milch|sahne|käse|butter|joghurt|quark|frischkäse|mozzarella|eier|skyr|crème fraîche/i],
+    ["🧊 Tiefkühlprodukte", /tiefkühl|tiefkuehl|gefroren|fischstäbchen|pommes|tk[- ]/i],
+    ["🥖 Brot & Backwaren", /brot|brötchen|toast|mehl|hefe|croissant|baguette|wrap|tortilla/i],
+    ["🥫 Vorrat & Konserven", /nudel|pasta|reis|linsen|bohnen|mais|passierte tomaten|tomatenmark|konserve|öl|essig|zucker|salz|pfeffer|gewürz|haferflocken/i],
+    ["🥤 Getränke", /wasser|saft|limonade|cola|kaffee|tee|getränk|sirup/i]
+  ];
+
+  const groups = new Map();
+
+  items.forEach(item => {
+    const name = String(item.name || "");
+    const category = categories.find(c => c[1].test(name))?.[0] || "🧹 Haushalt & Sonstiges";
+    if (!groups.has(category)) groups.set(category, []);
+    groups.get(category).push(item);
+  });
+
+  const categoryOrder = [
+    "🥦 Obst & Gemüse",
+    "🧊 Tiefkühlprodukte",
+    "🥖 Brot & Backwaren",
+    "🥩 Fleisch & Fisch",
+    "🧀 Kühlregal",
+    "🥫 Vorrat & Konserven",
+    "🥤 Getränke",
+    "🧹 Haushalt & Sonstiges"
+  ];
+
+  return [...groups.entries()]
+    .sort((a, b) => categoryOrder.indexOf(a[0]) - categoryOrder.indexOf(b[0]))
+    .map(([category, group]) => `
+    <div class="shopping-category">
+      <h3>${category}</h3>
+      ${group.map(item => {
+        const id = Number(item.id);
+        const text = [item.amount, item.unit, item.name]
+          .filter(v => String(v ?? "").trim()).join(" ");
+        return `
+          <div class="shopping-item ${item.checked ? "done" : ""}">
+            <label>
+              <input type="checkbox" ${item.checked ? "checked" : ""}
+                onchange="toggleShoppingItem(${id}, this.checked)">
+              <span>${escapeHTML(text)}</span>
+            </label>
+            <button type="button" class="shopping-delete"
+              onclick="deleteShoppingItem(${id})"
+              title="Artikel löschen">🗑️</button>
+          </div>`;
+      }).join("")}
+    </div>
+  `).join("");
+})();
+
+  } catch (error) {
+    $("shoppingStats").textContent = "Fehler: " + error.message;
+  }
+}
+
+async function toggleShoppingItem(id, checked) {
+  try {
+    const response = await fetch(API + "/shopping/" + id, {
+      method: "PATCH",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({checked})
+    });
+    if (!response.ok) throw new Error("Speichern fehlgeschlagen");
+    await loadShoppingList();
+  } catch (error) {
+    alert(error.message);
+    await loadShoppingList();
+  }
+}
+
+async function deleteShoppingItem(id) {
+  try {
+    const response = await fetch(API + "/shopping/" + id, {
+      method: "DELETE"
+    });
+    if (!response.ok) throw new Error("Löschen fehlgeschlagen");
+    await loadShoppingList();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+$("clearShoppingBtn").onclick = async () => {
+  if (!confirm("Möchtest Du wirklich alle Zutaten löschen?")) return;
+
+  try {
+    const response = await fetch(API + "/shopping");
+    if (!response.ok) throw new Error("Laden fehlgeschlagen");
+
+    const items = await response.json();
+
+    const results = await Promise.all(
+      items.map(item => fetch(API + "/shopping/" + item.id, {
+        method: "DELETE"
+      }))
+    );
+
+    if (results.some(r => !r.ok))
+      throw new Error("Nicht alle Artikel konnten gelöscht werden");
+
+    await loadShoppingList();
+  } catch (error) {
+    alert(error.message);
+  }
+};
+
+const recipeImageInputs = [
+  $("recipeImageCamera"),
+  $("recipeImageGallery")
+];
+
+$("takeRecipePhoto").addEventListener("click", () => {
+  $("recipeImageCamera").click();
+});
+
+$("chooseRecipeImage").addEventListener("click", () => {
+  $("recipeImageGallery").click();
+});
+
+function clearRecipeImageInputs() {
+  recipeImageInputs.forEach(input => {
+    input.value = "";
+  });
+}
+let recipeImageRotation = 0;
+
+$("rotateLeft").addEventListener("click", () => {
+  recipeImageRotation = (recipeImageRotation - 90 + 360) % 360;
+  $("recipeImagePreview").style.transform =
+    `rotate(${recipeImageRotation}deg)`;
+});
+
+$("rotateRight").addEventListener("click", () => {
+  recipeImageRotation = (recipeImageRotation + 90) % 360;
+  $("recipeImagePreview").style.transform =
+    `rotate(${recipeImageRotation}deg)`;
+});
+
+$("resetRotation").addEventListener("click", () => {
+  recipeImageRotation = 0;
+  $("recipeImagePreview").style.transform = "rotate(0deg)";
+});
+
+async function rotateRecipeImage(file, degrees) {
+  if (!degrees) return file;
+
+  const image = new Image();
+  const url = URL.createObjectURL(file);
+
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = url;
+    });
+
+    const canvas = document.createElement("canvas");
+    const swap = degrees === 90 || degrees === 270;
+
+    canvas.width = swap ? image.naturalHeight : image.naturalWidth;
+    canvas.height = swap ? image.naturalWidth : image.naturalHeight;
+
+    const ctx = canvas.getContext("2d");
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(degrees * Math.PI / 180);
+    ctx.drawImage(
+      image,
+      -image.naturalWidth / 2,
+      -image.naturalHeight / 2
+    );
+
+    const blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, file.type)
+    );
+
+    if (!blob) throw new Error("Bildbearbeitung fehlgeschlagen.");
+
+    return new File([blob], file.name, { type: file.type });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+function handleRecipeImageChange(event) {
+  recipeImageRotation = 0;
+  $("recipeImagePreview").style.transform = "rotate(0deg)";
+  const file = event.target.files[0];
+  const preview = $("recipeImagePreview");
+
+  if (!file) return;
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    alert("Bitte JPG, PNG oder WebP auswählen.");
+    clearRecipeImageInputs();
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert("Das Bild darf maximal 10 MB groß sein.");
+    clearRecipeImageInputs();
+    return;
+  }
+
+  recipeImageInputs.forEach(input => {
+    if (input !== event.target) {
+      input.value = "";
+    }
+  });
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+}
+
+recipeImageInputs.forEach(input => {
+  input.addEventListener("change", handleRecipeImageChange);
+});
+loadShoppingList();
+loadRecipes();
+</script>
+</body>
+</html>
